@@ -1,11 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { IBM_Plex_Sans, Source_Serif_4 } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({
+// Texto corrido: sans técnica e sóbria. Títulos: serifa, como num relatório.
+const plexSans = IBM_Plex_Sans({
   subsets: ["latin"],
-  variable: "--font-jakarta",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-plex",
+  display: "swap",
+});
+
+const sourceSerif = Source_Serif_4({
+  subsets: ["latin"],
+  variable: "--font-serif",
   display: "swap",
 });
 
@@ -25,7 +33,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-AO" className={jakarta.variable}>
+    <html lang="pt-AO" className={`${plexSans.variable} ${sourceSerif.variable}`}>
       <body className="min-h-screen antialiased">{children}</body>
     </html>
   );

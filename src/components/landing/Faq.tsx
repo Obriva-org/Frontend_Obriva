@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
@@ -28,20 +28,18 @@ const faqs = [
 export function Faq() {
   return (
     <section id="faq" className="border-t border-border bg-surface py-20 sm:py-24">
-      <Container className="max-w-3xl">
-        <SectionHeading eyebrow="Perguntas frequentes" title="Dúvidas comuns" />
+      <Container>
+        <SectionHeading number="05" eyebrow="Perguntas frequentes" title="Dúvidas comuns" />
 
-        <div className="mt-12 divide-y divide-border rounded-2xl border border-border bg-background">
+        <div className="mt-12 divide-y divide-border border-y border-brand-navy md:ml-[calc((100%_-_3rem)/2.4_+_3rem)]">
           {faqs.map((item) => (
-            <details key={item.q} className="group px-5 py-4 sm:px-6">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-brand-navy [&::-webkit-details-marker]:hidden">
+            <details key={item.q} className="group py-5">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold text-brand-navy [&::-webkit-details-marker]:hidden">
                 {item.q}
-                <ChevronDown
-                  className="h-5 w-5 shrink-0 text-brand-gold-hover transition-transform group-open:rotate-180"
-                  aria-hidden
-                />
+                <Plus className="h-5 w-5 shrink-0 text-brand-navy group-open:hidden" aria-hidden />
+                <Minus className="hidden h-5 w-5 shrink-0 text-brand-navy group-open:block" aria-hidden />
               </summary>
-              <p className="mt-3 pr-8 text-sm leading-relaxed text-text-secondary">
+              <p className="mt-3 pr-8 text-base leading-relaxed text-text-secondary">
                 {item.a}
               </p>
             </details>

@@ -1,45 +1,30 @@
-import {
-  FolderOpen,
-  History,
-  ListChecks,
-  NotebookPen,
-  ShieldAlert,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
-const features: { icon: LucideIcon; title: string; text: string }[] = [
+const features: { title: string; text: string }[] = [
   {
-    icon: FolderOpen,
     title: "Gestão documental",
-    text: "lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem",
+    text: "Plantas, contratos e especialidades organizados por categoria, com histórico de versões e download protegido.",
   },
   {
-    icon: NotebookPen,
-    title: "Equipa e papéis",
-    text: "lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem",
+    title: "Diário de obra",
+    text: "Registo diário do trabalho com fotografias. Correcções ficam registadas com o motivo.",
   },
   {
-    icon: ListChecks,
     title: "Tarefas e prazos",
-    text: "lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem",
+    text: "Crie tarefas, atribua responsáveis e acompanhe o estado e os prazos de cada uma.",
   },
   {
-    icon: ShieldAlert,
-    title: "lorem a lore",
-    text: "lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem",
+    title: "Não conformidades",
+    text: "O Fiscal regista o problema com fotografias e acompanha a correcção até à reinspecção.",
   },
   {
-    icon: Users,
-    title: "lorem e lore",
-    text: "lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem",
+    title: "Equipa e papéis",
+    text: "Convide participantes por email. Cada papel vê e faz apenas o que lhe compete.",
   },
   {
-    icon: History,
-    title: "lorem e lore",
-    text: "lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem",
+    title: "Histórico e auditoria",
+    text: "Cada acção importante fica registada: quem fez, o quê e quando.",
   },
 ];
 
@@ -48,27 +33,23 @@ export function Features() {
     <section id="funcionalidades" className="py-20 sm:py-24">
       <Container>
         <SectionHeading
+          number="01"
           eyebrow="Funcionalidades"
           title="O essencial para acompanhar a obra no dia a dia"
-          description="Seis módulos pensados para a rotina real do canteiro, sem complicação."
+          description="Seis módulos pensados para a rotina real do estaleiro, sem complicação."
         />
 
-        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map(({ icon: Icon, title, text }) => (
-            <article
-              key={title}
-              className="group rounded-2xl border border-border bg-surface p-6 transition-all hover:-translate-y-0.5 hover:border-brand-gold/60 hover:shadow-lg"
-            >
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-navy text-brand-gold">
-                <Icon className="h-5 w-5" aria-hidden />
+        <ol className="mt-12 grid border-t border-l border-border bg-surface sm:grid-cols-2 lg:grid-cols-3">
+          {features.map(({ title, text }, i) => (
+            <li key={title} className="border-r border-b border-border p-6 sm:p-7">
+              <span className="text-sm font-semibold tabular-nums text-text-secondary">
+                {String(i + 1).padStart(2, "0")}
               </span>
-              <h3 className="mt-5 text-lg font-semibold text-brand-navy">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-                {text}
-              </p>
-            </article>
+              <h3 className="mt-2 font-serif text-xl font-semibold text-brand-navy">{title}</h3>
+              <p className="mt-2 text-base leading-relaxed text-text-secondary">{text}</p>
+            </li>
           ))}
-        </div>
+        </ol>
       </Container>
     </section>
   );

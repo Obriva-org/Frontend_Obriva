@@ -17,13 +17,18 @@
   /* BACKGROUNDS / SURFACES */
   --color-background: #f4f6f9;
   --color-surface: #ffffff;
+  --color-paper: #f7f5ef; /* papel de prancha técnica */
 
   /* BORDERS */
-  --color-border: #e2e8f0;
+  --color-border: #d5dbe3;
+  --color-border-strong: #9aa6b5;
+
+  /* FOLHA (referência Excel / MS Project) */
+  --color-sheet-header: #eef1f5;
 
   /* TEXT */
   --color-text-primary: #1e293b;
-  --color-text-secondary: #64748b;
+  --color-text-secondary: #4a5668;
 
   /* STATUS */
   --color-success: #10b981;
@@ -40,11 +45,14 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-serif), Georgia, "Times New Roman", serif;
 }
 
 html {
   scroll-behavior: smooth;
+  /* Letra um pouco maior: o público inclui muitos leitores mais velhos. */
+  font-size: 106.25%;
 }
 
 body {
@@ -52,6 +60,17 @@ body {
   color: var(--color-text-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Quadrícula de prancha técnica (hero) */
+.bg-drawing-grid {
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(rgba(11, 25, 44, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(11, 25, 44, 0.09) 1px, transparent 1px),
+    linear-gradient(rgba(11, 25, 44, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(11, 25, 44, 0.045) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
 }
 
 /* Âncoras não ficam escondidas debaixo do header fixo */

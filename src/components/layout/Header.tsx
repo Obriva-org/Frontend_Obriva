@@ -20,7 +20,7 @@ export function Header() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-brand-navy/95 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b-2 border-brand-gold bg-brand-navy">
       <Container className="flex h-16 items-center justify-between">
         <Logo />
 
@@ -30,7 +30,7 @@ export function Header() {
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-md px-3 py-2 text-sm font-medium text-white/75 transition-colors hover:text-brand-gold"
+              className="px-3 py-2 text-[0.95rem] font-medium text-white/85 underline-offset-8 transition-colors hover:text-white hover:underline"
             >
               {item.label}
             </Link>
@@ -41,7 +41,7 @@ export function Header() {
           <ButtonLink href="/login" variant="outline-light" size="sm">
             Entrar
           </ButtonLink>
-          <ButtonLink href="/register" size="sm">
+          <ButtonLink href="/register" variant="gold" size="sm">
             Criar conta
           </ButtonLink>
         </div>
@@ -49,7 +49,7 @@ export function Header() {
         {/* Mobile */}
         <button
           type="button"
-          className="flex h-10 w-10 items-center justify-center rounded-lg text-white lg:hidden"
+          className="flex h-10 w-10 items-center justify-center rounded-sm text-white lg:hidden"
           aria-label={open ? "Fechar menu" : "Abrir menu"}
           aria-expanded={open}
           aria-controls="mobile-menu"
@@ -70,7 +70,7 @@ export function Header() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="rounded-md px-3 py-3 text-base font-medium text-white/85 hover:bg-white/5 hover:text-brand-gold"
+                className="px-3 py-3 text-base font-medium text-white/85 hover:bg-white/5 hover:text-brand-gold"
               >
                 {item.label}
               </Link>
@@ -79,7 +79,7 @@ export function Header() {
               <ButtonLink href="/login" variant="outline-light">
                 Entrar
               </ButtonLink>
-              <ButtonLink href="/register">Criar conta</ButtonLink>
+              <ButtonLink href="/register" variant="gold">Criar conta</ButtonLink>
             </div>
           </Container>
         </div>

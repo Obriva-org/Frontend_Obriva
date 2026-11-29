@@ -14,7 +14,7 @@ export function Logo({ className }: { className?: string }) {
         logo
       </span>
       */}
-      <span className="text-lg font-bold tracking-tight text-white">
+      <span className="font-serif text-xl font-semibold text-white">
         Obr<span className="text-brand-gold">iva</span>
       </span>
     </Link>

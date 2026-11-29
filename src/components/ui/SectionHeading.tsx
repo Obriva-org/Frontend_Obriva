@@ -1,47 +1,56 @@
 import { cn } from "@/lib/utils/cn";
 
 type Props = {
+  /** Número da secção, como num relatório: "02". */
+  number?: string;
   eyebrow?: string;
   title: string;
   description?: string;
-  
   tone?: "light" | "dark";
-  align?: "center" | "left";
 };
 
 export function SectionHeading({
+  number,
   eyebrow,
   title,
   description,
   tone = "light",
-  align = "center",
 }: Props) {
   const dark = tone === "dark";
   return (
-    <div className={cn("max-w-2xl", align === "center" && "mx-auto text-center")}>
-      {eyebrow && (
-        <p
+    <div
+      className={cn(
+        "grid gap-4 border-t pt-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:gap-12",
+        dark ? "border-white/25" : "border-brand-navy",
+      )}
+    >
+      <div>
+        {(number || eyebrow) && (
+          <p
+            className={cn(
+              "text-sm font-semibold uppercase tracking-[0.12em]",
+              dark ? "text-brand-gold" : "text-text-secondary",
+            )}
+          >
+            {number && <span className="tabular-nums">{number}</span>}
+            {number && eyebrow && <span aria-hidden> — </span>}
+            {eyebrow}
+          </p>
+        )}
+        <h2
           className={cn(
-            "text-sm font-semibold uppercase tracking-wider",
-            dark ? "text-brand-gold" : "text-brand-gold-hover",
+            "mt-3 text-balance font-serif text-3xl font-semibold leading-tight sm:text-[2.4rem]",
+            dark ? "text-white" : "text-brand-navy",
           )}
         >
-          {eyebrow}
-        </p>
-      )}
-      <h2
-        className={cn(
-          "mt-2 text-balance text-3xl font-bold tracking-tight sm:text-4xl",
-          dark ? "text-white" : "text-brand-navy",
-        )}
-      >
-        {title}
-      </h2>
+          {title}
+        </h2>
+      </div>
       {description && (
         <p
           className={cn(
-            "mt-4 text-pretty text-base leading-relaxed sm:text-lg",
-            dark ? "text-white/70" : "text-text-secondary",
+            "max-w-xl self-end text-pretty text-lg leading-relaxed",
+            dark ? "text-white/75" : "text-text-secondary",
           )}
         >
           {description}
