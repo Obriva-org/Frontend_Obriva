@@ -34,3 +34,12 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Variáveis de ambiente
+
+Crie um ficheiro `.env.local` (não vai para o git):
+
+| Variável | Onde é usada | Descrição |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | Cliente HTTP (F03) | URL da API, ex.: `http://localhost:8000/api/v1` |
+| `CONTACT_WEBHOOK_URL` | Formulário de contacto (`/contact`) | Endereço que recebe os pedidos de contacto em `POST` JSON. Só do servidor. Sem ela, em desenvolvimento os pedidos aparecem na consola do `next dev`; em produção o envio falha e o visitante é avisado. |
