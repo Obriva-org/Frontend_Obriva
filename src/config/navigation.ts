@@ -5,6 +5,7 @@ export const publicNav: NavItem[] = [
   { label: "Como funciona", href: "/#como-funciona" },
   { label: "Para quem", href: "/#para-quem" },
   { label: "Perguntas", href: "/#faq" },
+  { label: "Sobre", href: "/about" },
   { label: "Contacto", href: "/contact" },
 ];
 
@@ -14,7 +15,7 @@ export const footerNav: { title: string; links: NavItem[] }[] = [
     links: [
       { label: "Funcionalidades", href: "/#funcionalidades" },
       { label: "Como funciona", href: "/#como-funciona" },
-      { label: "Em breve", href: "/#roadmap" },
+      { label: "Em breve", href: "/about#proximos-passos" },
     ],
   },
   {
