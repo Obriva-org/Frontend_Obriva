@@ -1,7 +1,14 @@
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
 
-export function Logo({ className }: { className?: string }) {
+export function Logo({
+  className,
+  tone = "light",
+}: {
+  className?: string;
+  /** "light" para fundos escuros (padrão), "dark" para fundos claros. */
+  tone?: "light" | "dark";
+}) {
   return (
     <Link
       href="/"
@@ -14,8 +21,10 @@ export function Logo({ className }: { className?: string }) {
         logo
       </span>
       */}
-      <span className="font-serif text-xl font-semibold text-white">
-        Obr<span className="text-brand-gold">iva</span>
+      <span
+        className={`font-serif text-xl font-semibold ${tone === "dark" ? "text-brand-navy" : "text-white"}`}
+      >
+        Obr<span className={tone === "dark" ? "text-brand-gold-hover" : "text-brand-gold"}>iva</span>
       </span>
     </Link>
   );
