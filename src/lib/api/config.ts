@@ -1,9 +1,4 @@
-/**
- * URL base da API (secção 8 do documento de alinhamento).
- *
- * Tem de ser lida com `process.env.NEXT_PUBLIC_API_URL` escrito por extenso:
- * o Next.js só substitui o valor no bundle do browser quando o nome é literal.
- */
+
 const RAW_API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export function getApiUrl(): string {

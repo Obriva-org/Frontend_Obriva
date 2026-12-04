@@ -2,11 +2,6 @@ import { apiRequest } from "@/lib/api/client";
 import type { LoginInput, RegisterInput, TokenPair, UpdateMeInput, User } from "@/lib/api/types";
 import { getRefreshToken } from "@/lib/auth/tokens";
 
-/*
- * Endpoints de identidade (contrato, secção 8). Estas funções só falam com a
- * API: guardar ou apagar os tokens é responsabilidade da sessão (F04/F06),
- * com setTokens/clearTokens de "@/lib/auth/tokens".
- */
 
 /** POST /auth/register — cria a conta. Já existe na API. */
 export function register(input: RegisterInput, signal?: AbortSignal): Promise<User> {

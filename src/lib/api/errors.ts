@@ -3,10 +3,7 @@ import type { ApiErrorBody, FieldIssue } from "@/lib/api/types";
 /** Códigos gerados pelo próprio cliente, quando não há resposta da API. */
 export type ClientErrorCode = "NETWORK_ERROR" | "TIMEOUT" | "INVALID_RESPONSE";
 
-/**
- * Erro tipado de qualquer chamada à API. Os ecrãs decidem o que mostrar pelo
- * `status` e pelo `code` (ex.: 409 + "LAST_DIRECTOR"), nunca pelo texto.
- */
+
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;

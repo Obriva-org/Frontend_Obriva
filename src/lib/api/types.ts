@@ -1,8 +1,3 @@
-/*
- * Tipos do contrato da API (documento de alinhamento, secções 6 e 8).
- * Os nomes dos campos seguem as tabelas em inglês. O /docs do FastAPI é a
- * referência final: quando um payload mudar lá, actualiza-se aqui.
- */
 
 /** Corpo de erro único de toda a API. */
 export type ApiErrorBody = {

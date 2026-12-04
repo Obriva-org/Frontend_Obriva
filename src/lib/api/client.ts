@@ -3,14 +3,6 @@ import { ApiError, clientError, toApiError } from "@/lib/api/errors";
 import type { TokenPair } from "@/lib/api/types";
 import { clearTokens, getAccessToken, getRefreshToken, setTokens } from "@/lib/auth/tokens";
 
-/*
- * Cliente HTTP único da aplicação (documento de alinhamento, secção 9):
- * - junta o token de acesso a cada pedido autenticado;
- * - converte qualquer erro da API num ApiError tipado;
- * - com 401, renova a sessão com /auth/refresh UMA vez e repete o pedido;
- *   se a renovação falhar, limpa a sessão e chama o handler de não autenticado
- *   (por omissão, vai para /login).
- */
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 

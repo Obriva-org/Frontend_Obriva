@@ -1,13 +1,5 @@
 import type { TokenPair } from "@/lib/api/types";
 
-/*
- * Armazenamento dos tokens. Decisão do MVP 1 (documento de alinhamento,
- * secções 9 e 13): access e refresh no localStorage, apagados no logout.
- * Fica exposto a XSS; a passagem para cookies httpOnly é do MVP 2.
- *
- * Só funciona no browser. No servidor, as leituras devolvem null e as
- * escritas não fazem nada.
- */
 
 const ACCESS_KEY = "obriva.access_token";
 const REFRESH_KEY = "obriva.refresh_token";
