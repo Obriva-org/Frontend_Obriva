@@ -3,34 +3,30 @@
 import Link from "next/link";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { AuthSheet, Field, FormNotice, PasswordField, SubmitButton } from "@/components/auth/AuthFields";
-import {
-  PASSWORD_MIN,
-  passwordChecks,
-  validateRegister,
-  type FieldErrors,
-  type RegisterField,
-} from "@/lib/auth/validation";
+import type { RegisterInput } from "@/lib/api/types";
+import { LIMITS, normalizePhone, validateRegister, type FieldErrors, type RegisterField } from "@/lib/auth/validation";
 import { cn } from "@/lib/utils/cn";
 
 /*
- * Formulário de registo. Os nomes dos campos são os do RegisterInput da API
- * (full_name, email, phone, password). Valida no cliente; a ligação a
- * POST /auth/register entra numa etapa seguinte.
+ * Formulário de registo, com os campos de POST /auth/register (RegisterCreate):
+ * first_name, last_name, email, phone_number (9 dígitos, sem +244) e password.
+ * Valida no cliente com os limites do backend; a chamada à API entra numa
+ * etapa seguinte.
  */
 export function RegisterForm() {
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<FieldErrors<RegisterField>>({});
   const [password, setPassword] = useState("");
   const [ready, setReady] = useState(false);
-  const checks = passwordChecks(password);
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    const values = {
-      full_name: String(data.get("full_name") ?? ""),
+    const values: Record<RegisterField, string> = {
+      first_name: String(data.get("first_name") ?? ""),
+      last_name: String(data.get("last_name") ?? ""),
       email: String(data.get("email") ?? ""),
-      phone: String(data.get("phone") ?? ""),
+      phone_number: String(data.get("phone_number") ?? ""),
       password: String(data.get("password") ?? ""),
       password_confirm: String(data.get("password_confirm") ?? ""),
     };
@@ -39,8 +35,20 @@ export function RegisterForm() {
     setReady(Object.keys(found).length === 0);
 
     const first = Object.keys(found)[0];
-    if (first) formRef.current?.querySelector<HTMLInputElement>(`#campo-${first}`)?.focus();
-    // TODO(F04): chamar authApi.register({ full_name, email, phone, password }) e seguir para o login.
+    if (first) {
+      formRef.current?.querySelector<HTMLInputElement>(`#campo-${first}`)?.focus();
+      return;
+    }
+
+    // Corpo exacto que POST /auth/register espera.
+    const payload: RegisterInput = {
+      first_name: values.first_name.trim(),
+      last_name: values.last_name.trim(),
+      email: values.email.trim(),
+      phone_number: normalizePhone(values.phone_number),
+      password: values.password,
+    };
+    void payload; // TODO(F04): authApi.register(payload) e seguir para o login.
   }
 
   function clearError(field: RegisterField) {
@@ -70,14 +78,28 @@ export function RegisterForm() {
 
       <form ref={formRef} onSubmit={handleSubmit} noValidate>
         <Section number="1" title="Dados pessoais">
-          <Field
-            name="full_name"
-            label="Nome completo"
-            autoComplete="name"
-            required
-            error={errors.full_name}
-            onChange={() => clearError("full_name")}
-          />
+          <div className="grid gap-6 sm:grid-cols-2">
+            <Field
+              name="first_name"
+              label="Nome"
+              autoComplete="given-name"
+              required
+              minLength={LIMITS.first_name.min}
+              maxLength={LIMITS.first_name.max}
+              error={errors.first_name}
+              onChange={() => clearError("first_name")}
+            />
+            <Field
+              name="last_name"
+              label="Apelido"
+              autoComplete="family-name"
+              required
+              minLength={LIMITS.last_name.min}
+              maxLength={LIMITS.last_name.max}
+              error={errors.last_name}
+              onChange={() => clearError("last_name")}
+            />
+          </div>
           <Field
             name="email"
             type="email"
@@ -85,19 +107,23 @@ export function RegisterForm() {
             autoComplete="email"
             inputMode="email"
             required
+            maxLength={LIMITS.email.max}
             error={errors.email}
             onChange={() => clearError("email")}
           />
           <Field
-            name="phone"
+            name="phone_number"
             type="tel"
             label="Telefone"
-            optional
-            autoComplete="tel"
-            inputMode="tel"
-            placeholder="+244 9__ ___ ___"
-            error={errors.phone}
-            onChange={() => clearError("phone")}
+            prefix="+244"
+            autoComplete="tel-national"
+            inputMode="numeric"
+            placeholder="923 000 000"
+            required
+            maxLength={11}
+            hint="9 dígitos, sem o indicativo do país."
+            error={errors.phone_number}
+            onChange={() => clearError("phone_number")}
           />
         </Section>
 
@@ -107,6 +133,7 @@ export function RegisterForm() {
             label="Palavra-passe"
             autoComplete="new-password"
             required
+            minLength={LIMITS.password.min}
             error={errors.password}
             onChange={(e) => {
               setPassword(e.target.value);
@@ -114,9 +141,9 @@ export function RegisterForm() {
             }}
             hint={
               <ul aria-label="Requisitos da palavra-passe" className="mt-1 space-y-1">
-                <Check ok={checks.length}>Pelo menos {PASSWORD_MIN} caracteres</Check>
-                <Check ok={checks.letter}>Pelo menos uma letra</Check>
-                <Check ok={checks.number}>Pelo menos um número</Check>
+                <Check ok={password.length >= LIMITS.password.min}>
+                  Pelo menos {LIMITS.password.min} caracteres
+                </Check>
               </ul>
             }
           />

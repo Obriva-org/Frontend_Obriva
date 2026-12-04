@@ -27,7 +27,8 @@ export function LoginForm() {
 
     const first = Object.keys(found)[0];
     if (first) formRef.current?.querySelector<HTMLInputElement>(`#campo-${first}`)?.focus();
-    // TODO(F04): chamar authApi.login(values), guardar os tokens e redireccionar.
+    // TODO(F04): authApi.login(values) — envia o email como `username` (formulário OAuth2),
+    // guarda os tokens e redirecciona. Um 401 = email ou palavra-passe incorrectos.
   }
 
   function clearError(field: LoginField) {

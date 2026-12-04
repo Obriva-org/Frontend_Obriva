@@ -44,9 +44,11 @@ type FieldProps = {
   optional?: boolean;
   /** Elemento à direita do rótulo (ex.: link "Esqueceu-se?"). */
   aside?: ReactNode;
-} & Omit<InputHTMLAttributes<HTMLInputElement>, "name">;
+  /** Texto fixo antes do valor (ex.: "+244"). */
+  prefix?: string;
+} & Omit<InputHTMLAttributes<HTMLInputElement>, "name" | "prefix">;
 
-export function Field({ name, label, error, hint, optional, aside, className, ...input }: FieldProps) {
+export function Field({ name, label, error, hint, optional, aside, prefix, className, ...input }: FieldProps) {
   const id = `campo-${name}`;
   const describedBy = [error && `erro-${name}`, hint && `dica-${name}`].filter(Boolean).join(" ") || undefined;
   return (
@@ -58,14 +60,21 @@ export function Field({ name, label, error, hint, optional, aside, className, ..
         </label>
         {aside}
       </div>
-      <input
-        id={id}
-        name={name}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        className={cn(lineInput, "mt-1", error ? "border-danger" : "border-border-strong")}
-        {...input}
-      />
+      <div className="relative">
+        {prefix && (
+          <span aria-hidden className="pointer-events-none absolute top-1/2 left-1 -translate-y-1/2 pt-1 text-base text-text-secondary">
+            {prefix}
+          </span>
+        )}
+        <input
+          id={id}
+          name={name}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          className={cn(lineInput, "mt-1", prefix && "pl-14", error ? "border-danger" : "border-border-strong")}
+          {...input}
+        />
+      </div>
       {hint && (
         <div id={`dica-${name}`} className="mt-1.5 text-sm text-text-secondary">
           {hint}

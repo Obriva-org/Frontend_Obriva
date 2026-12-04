@@ -16,6 +16,8 @@ export type RequestOptions = {
   json?: unknown;
   /** Corpo multipart (fotografias, documentos). */
   form?: FormData;
+  /** Corpo application/x-www-form-urlencoded (ex.: login OAuth2). */
+  urlencoded?: Record<string, string>;
   /** Envia o token de acesso. Por omissão, true. */
   auth?: boolean;
   signal?: AbortSignal;
@@ -47,6 +49,8 @@ export function setUnauthorizedHandler(handler: UnauthorizedHandler): void {
 
 /* ---------------------------- Renovação ----------------------------- */
 
+// /auth/refresh ainda não existe na API (B08): até lá, a renovação falha e
+// o 401 leva ao login, que é o comportamento correcto.
 // Uma só renovação de cada vez: pedidos que recebem 401 em simultâneo
 // esperam pela mesma promessa em vez de gastarem o refresh token várias vezes.
 let refreshing: Promise<string | null> | null = null;
@@ -89,11 +93,14 @@ function buildUrl(path: string, query?: Record<string, QueryValue>): string {
 
 /** Faz um pedido sem tentar renovar a sessão. */
 async function send<T>(path: string, options: RequestOptions, accessToken?: string | null): Promise<T> {
-  const { method = "GET", query, json, form, signal, timeoutMs = REQUEST_TIMEOUT_MS } = options;
+  const { method = "GET", query, json, form, urlencoded, signal, timeoutMs = REQUEST_TIMEOUT_MS } = options;
 
   const headers = new Headers({ Accept: "application/json" });
   let body: BodyInit | undefined;
-  if (form) {
+  if (urlencoded) {
+    headers.set("Content-Type", "application/x-www-form-urlencoded");
+    body = new URLSearchParams(urlencoded).toString();
+  } else if (form) {
     body = form; // o browser define o Content-Type com o boundary
   } else if (json !== undefined) {
     headers.set("Content-Type", "application/json");

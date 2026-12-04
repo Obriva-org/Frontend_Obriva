@@ -1,4 +1,4 @@
-import type { ApiErrorBody, FieldIssue } from "@/lib/api/types";
+import type { ApiErrorBody, FastApiValidationError, FieldIssue } from "@/lib/api/types";
 
 /** Códigos gerados pelo próprio cliente, quando não há resposta da API. */
 export type ClientErrorCode = "NETWORK_ERROR" | "TIMEOUT" | "INVALID_RESPONSE";
@@ -17,12 +17,24 @@ export class ApiError extends Error {
     this.details = params.details ?? null;
   }
 
-  /** Erros 422 com a lista de campos inválidos, indexada pelo nome do campo. */
+  /**
+   * Campos inválidos de um 422, indexados pelo nome do campo da API.
+   * Aceita o formato do contrato (`details: [{ field, message }]`) e o padrão
+   * do FastAPI que a API usa hoje (`detail: [{ loc, msg, type }]`).
+   */
   get fieldErrors(): Record<string, string> {
     const out: Record<string, string> = {};
-    if (!Array.isArray(this.details)) return out;
-    for (const item of this.details as unknown[]) {
-      if (isFieldIssue(item)) out[item.field] = item.message;
+    if (Array.isArray(this.details)) {
+      for (const item of this.details as unknown[]) {
+        if (isFieldIssue(item)) out[item.field] = item.message;
+      }
+      return out;
+    }
+    if (isFastApiValidationError(this.details)) {
+      for (const item of this.details.detail) {
+        const field = String(item.loc[item.loc.length - 1] ?? "");
+        if (field && !out[field]) out[field] = translateValidation(item.type, item.msg);
+      }
     }
     return out;
   }
@@ -43,6 +55,25 @@ function isFieldIssue(value: unknown): value is FieldIssue {
     typeof (value as FieldIssue).field === "string" &&
     typeof (value as FieldIssue).message === "string"
   );
+}
+
+function isFastApiValidationError(value: unknown): value is FastApiValidationError {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    Array.isArray((value as FastApiValidationError).detail)
+  );
+}
+
+/** Mensagens do Pydantic em português; o texto original fica como recurso. */
+function translateValidation(type: string, msg: string): string {
+  const map: Record<string, string> = {
+    missing: "Campo obrigatório.",
+    string_too_short: "Texto demasiado curto.",
+    string_too_long: "Texto demasiado longo.",
+    value_error: "Valor inválido.",
+  };
+  return map[type] ?? msg;
 }
 
 function isApiErrorBody(value: unknown): value is ApiErrorBody {
