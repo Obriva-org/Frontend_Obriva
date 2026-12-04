@@ -1,5 +1,6 @@
 "use client";
 
+import { Eye, EyeOff } from "lucide-react";
 import { useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 
@@ -84,15 +85,17 @@ export function PasswordField(props: Omit<FieldProps, "type">) {
   const [visible, setVisible] = useState(false);
   return (
     <div className="relative">
-      <Field {...props} type={visible ? "text" : "password"} className="[&_input]:pr-20" />
+      <Field {...props} type={visible ? "text" : "password"} className="[&_input]:pr-11" />
       <button
         type="button"
         onClick={() => setVisible((v) => !v)}
         aria-controls={`campo-${props.name}`}
         aria-pressed={visible}
-        className="absolute top-7 right-0 px-2 py-2 text-sm font-semibold text-brand-navy underline-offset-4 hover:underline"
+        aria-label={visible ? "Ocultar palavra-passe" : "Mostrar palavra-passe"}
+        title={visible ? "Ocultar palavra-passe" : "Mostrar palavra-passe"}
+        className="absolute top-6 right-0 flex h-10 w-10 items-center justify-center text-text-secondary transition-colors hover:text-brand-navy"
       >
-        {visible ? "Ocultar" : "Mostrar"}
+        {visible ? <EyeOff className="h-5 w-5" aria-hidden /> : <Eye className="h-5 w-5" aria-hidden />}
       </button>
     </div>
   );
