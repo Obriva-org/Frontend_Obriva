@@ -3,7 +3,7 @@ import { Container } from "@/components/ui/Container";
 
 export function FinalCta() {
   return (
-    <section className="py-20 sm:py-24">
+    <section className="py-14 sm:py-20 lg:py-24">
       <Container>
         <div className="grid items-end gap-8 border-y-2 border-brand-navy py-12 md:grid-cols-[minmax(0,1fr)_auto]">
           <div>

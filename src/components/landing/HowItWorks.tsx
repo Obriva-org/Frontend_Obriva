@@ -18,7 +18,7 @@ const steps = [
 
 export function HowItWorks() {
   return (
-    <section id="como-funciona" className="border-y border-border bg-surface py-20 sm:py-24">
+    <section id="como-funciona" className="border-y border-border bg-surface py-14 sm:py-20 lg:py-24">
       <Container>
         <SectionHeading number="02" eyebrow="Como funciona" title="Em três passos, a obra está organizada" />
 

@@ -73,7 +73,7 @@ export default function AboutPage() {
       />
 
       {/* 01 — O problema */}
-      <section className="py-20 sm:py-24">
+      <section className="py-14 sm:py-20 lg:py-24">
         <Container>
           <SectionHeading
             number="01"
@@ -96,7 +96,7 @@ export default function AboutPage() {
       </section>
 
       {/* 02 — Princípios */}
-      <section className="border-y border-border bg-surface py-20 sm:py-24">
+      <section className="border-y border-border bg-surface py-14 sm:py-20 lg:py-24">
         <Container>
           <SectionHeading
             number="02"
@@ -115,7 +115,7 @@ export default function AboutPage() {
       </section>
 
       {/* 03 — Fase actual e próximos passos */}
-      <section id="proximos-passos" className="py-20 sm:py-24">
+      <section id="proximos-passos" className="py-14 sm:py-20 lg:py-24">
         <Container>
           <SectionHeading
             number="03"
@@ -124,7 +124,27 @@ export default function AboutPage() {
             description="Começamos pelo essencial e acompanhamos de perto as primeiras equipas. O que fica para depois será construído a partir do que aprendermos com elas."
           />
 
-          <div className="mt-12 overflow-x-auto border border-border-strong bg-surface">
+          {/* Abaixo de 768px: duas listas, uma por baixo da outra */}
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 md:hidden">
+            {[
+              { title: "Disponível na primeira versão", items: now, tone: "text-text-primary" },
+              { title: "Previsto para mais tarde", items: later, tone: "text-text-secondary" },
+            ].map((col) => (
+              <section key={col.title} className="border border-border-strong bg-surface">
+                <h3 className="bg-brand-navy px-4 py-3 font-semibold text-white">{col.title}</h3>
+                <ul className="divide-y divide-border">
+                  {col.items.map((item) => (
+                    <li key={item} className={`px-4 py-2.5 text-base ${col.tone}`}>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+
+          {/* A partir de 768px: tabela lado a lado */}
+          <div className="mt-12 hidden overflow-x-auto border border-border-strong bg-surface md:block">
             <table className="w-full min-w-[36rem] border-collapse text-base">
               <caption className="sr-only">Funcionalidades disponíveis agora e previstas para versões futuras</caption>
               <thead>

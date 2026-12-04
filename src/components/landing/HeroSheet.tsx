@@ -49,7 +49,14 @@ export function HeroSheet({ className }: { className?: string }) {
         <span className="hidden text-white/60 tabular-nums sm:inline">Semana 4 de 6</span>
       </div>
 
-      <div className="overflow-x-auto">
+      {/*
+        A folha completa precisa de ~530px. Onde não cabe (telemóvel e o hero
+        em duas colunas entre 1024 e 1280px), mostra-se a lista com
+        mini-cronograma, sem deslocamento lateral.
+      */}
+      <MobilePlan />
+
+      <div className="hidden overflow-x-auto md:block lg:hidden xl:block">
         <table className="w-full min-w-[24rem] border-collapse tabular-nums">
           <caption className="sr-only">
             Exemplo de plano de obra com tarefas, responsáveis, estado e cronograma semanal
@@ -63,7 +70,7 @@ export function HeroSheet({ className }: { className?: string }) {
                   {l}
                 </td>
               ))}
-              <td colSpan={WEEKS} className="hidden border-b border-border px-2 py-0.5 text-center sm:table-cell">
+              <td colSpan={WEEKS} className="border-b border-border px-2 py-0.5 text-center">
                 D
               </td>
             </tr>
@@ -79,7 +86,7 @@ export function HeroSheet({ className }: { className?: string }) {
                   key={w}
                   scope="col"
                   className={cn(
-                    "hidden w-6.5 min-w-6.5 border-b border-border-strong px-0 py-1.5 text-center text-[0.7rem] font-medium sm:table-cell",
+                    "w-6.5 min-w-6.5 border-b border-border-strong px-0 py-1.5 text-center text-[0.7rem] font-medium",
                     w === CURRENT_WEEK && "bg-brand-gold/25",
                   )}
                 >
@@ -94,7 +101,7 @@ export function HeroSheet({ className }: { className?: string }) {
                 <td className="border-r border-b border-border bg-sheet-header px-1 text-center text-[0.7rem] text-text-secondary">
                   {i + 1}
                 </td>
-                <td className="border-r border-b border-border px-1.5 py-1.5 whitespace-nowrap">{r.task}</td>
+                <td className="border-r border-b border-border px-1.5 py-1.5 leading-snug">{r.task}</td>
                 <td className="border-r border-b border-border px-1.5 py-1.5 whitespace-nowrap">{r.owner}</td>
                 <td className={cn("border-r border-b border-border px-1.5 py-1.5 font-medium whitespace-nowrap", statusStyle[r.status].text)}>
                   {r.status}
@@ -108,7 +115,7 @@ export function HeroSheet({ className }: { className?: string }) {
                       key={w}
                       aria-hidden
                       className={cn(
-                        "hidden w-6.5 min-w-6.5 border-b border-border px-0 py-1.5 sm:table-cell",
+                        "w-6.5 min-w-6.5 border-b border-border px-0 py-1.5",
                         w === CURRENT_WEEK && "bg-brand-gold/10",
                       )}
                     >
@@ -150,5 +157,57 @@ export function HeroSheet({ className }: { className?: string }) {
         Ilustração: um plano de obra no Obriva, organizado como uma folha de cálculo.
       </figcaption>
     </figure>
+  );
+}
+
+/** Versão para telemóvel: cada tarefa numa linha e o cronograma em 6 colunas fluidas. */
+function MobilePlan() {
+  return (
+    <div className="md:hidden lg:block xl:hidden">
+      {/* Régua das semanas */}
+      <div aria-hidden className="grid grid-cols-[1.5rem_minmax(0,1fr)] border-b border-border-strong bg-sheet-header">
+        <span className="border-r border-border" />
+        <div className="grid grid-cols-6 text-center text-[0.7rem] font-medium text-brand-navy">
+          {Array.from({ length: WEEKS }, (_, w) => (
+            <span key={w} className={cn("py-1", w === CURRENT_WEEK && "bg-brand-gold/25 font-semibold")}>
+              S{w + 1}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <ol aria-label="Exemplo de plano de obra: tarefas, responsáveis, estado e semanas" className="tabular-nums">
+        {rows.map((r, i) => (
+          <li key={r.task} className="grid grid-cols-[1.5rem_minmax(0,1fr)] border-b border-border">
+            <span aria-hidden className="border-r border-border bg-sheet-header pt-2 text-center text-[0.7rem] text-text-secondary">
+              {i + 1}
+            </span>
+            <div className="px-2.5 py-2">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="truncate font-medium text-text-primary">{r.task}</span>
+                <span className={cn("shrink-0 text-[0.75rem] font-medium", statusStyle[r.status].text)}>{r.status}</span>
+              </div>
+              <p className="text-[0.75rem] text-text-secondary">
+                {r.owner}
+                <span className="sr-only">
+                  , semanas {r.from + 1} a {r.from + r.span}
+                </span>
+              </p>
+              {/* Mini-cronograma */}
+              <div aria-hidden className="relative mt-1.5 grid h-3 grid-cols-6 -mx-2.5">
+                <span
+                  className="bg-brand-gold/10"
+                  style={{ gridColumn: `${CURRENT_WEEK + 1} / span 1`, gridRow: 1 }}
+                />
+                <span
+                  className={cn("mx-0.5 h-3", statusStyle[r.status].bar)}
+                  style={{ gridColumn: `${r.from + 1} / span ${r.span}`, gridRow: 1 }}
+                />
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }

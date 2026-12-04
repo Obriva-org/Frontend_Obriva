@@ -27,7 +27,7 @@ const faqs = [
 
 export function Faq() {
   return (
-    <section id="faq" className="border-t border-border bg-surface py-20 sm:py-24">
+    <section id="faq" className="border-t border-border bg-surface py-14 sm:py-20 lg:py-24">
       <Container>
         <SectionHeading number="05" eyebrow="Perguntas frequentes" title="Dúvidas comuns" />
 

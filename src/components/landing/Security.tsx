@@ -22,7 +22,7 @@ const points: { title: string; text: string }[] = [
 
 export function Security() {
   return (
-    <section className="bg-brand-navy py-20 sm:py-24">
+    <section className="bg-brand-navy py-14 sm:py-20 lg:py-24">
       <Container>
         <SectionHeading
           tone="dark"

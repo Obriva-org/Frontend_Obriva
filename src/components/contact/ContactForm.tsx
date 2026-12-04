@@ -221,12 +221,16 @@ function FormSection({
   children: ReactNode;
 }) {
   return (
-    <section className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-4 border-t border-border px-5 py-7 first-of-type:border-t-0 sm:grid-cols-[3rem_minmax(0,1fr)] sm:px-8">
-      <span aria-hidden className="font-serif text-3xl leading-none font-semibold text-brand-gold-hover tabular-nums">
+    <section className="border-t border-border px-5 py-7 first-of-type:border-t-0 sm:grid sm:grid-cols-[3rem_minmax(0,1fr)] sm:gap-x-4 sm:px-8">
+      {/* Na margem a partir de 640px; no telemóvel vai ao lado do título */}
+      <span aria-hidden className="hidden font-serif text-3xl leading-none font-semibold text-brand-gold-hover tabular-nums sm:block">
         {number}
       </span>
       <div>
-        <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-brand-navy">
+        <h3 className="flex items-baseline gap-2.5 text-sm font-semibold uppercase tracking-[0.14em] text-brand-navy sm:block">
+          <span aria-hidden className="font-serif text-2xl leading-none font-semibold tracking-normal text-brand-gold-hover tabular-nums sm:hidden">
+            {number}
+          </span>
           {title}
           {required && <span className="text-danger"> *</span>}
         </h3>

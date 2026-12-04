@@ -30,7 +30,7 @@ const features: { title: string; text: string }[] = [
 
 export function Features() {
   return (
-    <section id="funcionalidades" className="py-20 sm:py-24">
+    <section id="funcionalidades" className="py-14 sm:py-20 lg:py-24">
       <Container>
         <SectionHeading
           number="01"

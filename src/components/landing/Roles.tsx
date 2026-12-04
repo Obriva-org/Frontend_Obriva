@@ -44,7 +44,7 @@ function CellMark({ value }: { value: Cell }) {
 
 export function Roles() {
   return (
-    <section id="para-quem" className="py-20 sm:py-24">
+    <section id="para-quem" className="py-14 sm:py-20 lg:py-24">
       <Container>
         <SectionHeading
           number="03"
@@ -53,7 +53,11 @@ export function Roles() {
           description="O papel é definido em cada obra. A mesma pessoa pode ter papéis diferentes em obras diferentes."
         />
 
-        <div className="mt-12 overflow-x-auto border border-border-strong bg-surface">
+        {/* Abaixo de 1024px: uma ficha por papel, sem deslocamento lateral */}
+        <RoleCards />
+
+        {/* A partir de 1024px: matriz completa */}
+        <div className="mt-12 hidden overflow-x-auto border border-border-strong bg-surface lg:block">
           <table className="w-full min-w-[44rem] border-collapse text-base">
             <caption className="sr-only">Permissões de cada papel numa obra</caption>
             <thead>
@@ -84,5 +88,44 @@ export function Roles() {
         </div>
       </Container>
     </section>
+  );
+}
+
+/** Versão para telemóvel e tablet: o que cada papel pode fazer, papel a papel. */
+function RoleCards() {
+  return (
+    <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:hidden">
+      {roles.map((role, j) => {
+        const allowed = rows.filter((r) => r.cells[j] !== false);
+        return (
+          <section key={role} aria-labelledby={`papel-${j}`} className="border border-border-strong bg-surface">
+            <div className="flex items-baseline justify-between gap-3 bg-brand-navy px-4 py-3 text-white">
+              <h3 id={`papel-${j}`} className="font-semibold">
+                {role}
+              </h3>
+              <span className="shrink-0 text-sm text-white/65 tabular-nums">
+                {allowed.length} de {rows.length} acções
+              </span>
+            </div>
+            <ul className="divide-y divide-border">
+              {allowed.map((r) => {
+                const cell = r.cells[j];
+                return (
+                  <li key={r.action} className="flex items-start gap-3 px-4 py-2.5 text-base">
+                    <Check className="mt-0.5 h-5 w-5 shrink-0 text-brand-navy" aria-hidden />
+                    <span>
+                      {r.action}
+                      {typeof cell === "string" && (
+                        <span className="ml-1 text-sm text-text-secondary">({cell.toLowerCase()})</span>
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
   );
 }

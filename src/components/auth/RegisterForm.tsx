@@ -170,12 +170,17 @@ export function RegisterForm() {
 
 function Section({ number, title, children }: { number: string; title: string; children: ReactNode }) {
   return (
-    <fieldset className="mb-8 grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3">
-      <span aria-hidden className="font-serif text-2xl leading-none font-semibold text-brand-gold-hover">
+    <fieldset className="mb-8 sm:grid sm:grid-cols-[1.75rem_minmax(0,1fr)] sm:gap-x-3">
+      <span aria-hidden className="hidden font-serif text-2xl leading-none font-semibold text-brand-gold-hover sm:block">
         {number}
       </span>
       <div>
-        <legend className="text-sm font-semibold uppercase tracking-[0.14em] text-brand-navy">{title}</legend>
+        <legend className="flex items-baseline gap-2.5 text-sm font-semibold uppercase tracking-[0.14em] text-brand-navy">
+          <span aria-hidden className="font-serif text-2xl leading-none font-semibold tracking-normal text-brand-gold-hover sm:hidden">
+            {number}
+          </span>
+          {title}
+        </legend>
         <div className="mt-5 space-y-6">{children}</div>
       </div>
     </fieldset>
