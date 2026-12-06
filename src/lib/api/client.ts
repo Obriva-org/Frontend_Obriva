@@ -1,7 +1,6 @@
 import { getApiUrl, REQUEST_TIMEOUT_MS } from "@/lib/api/config";
 import { ApiError, clientError, toApiError } from "@/lib/api/errors";
-import type { TokenPair } from "@/lib/api/types";
-import { clearTokens, getAccessToken, getRefreshToken, setTokens } from "@/lib/auth/tokens";
+import { clearTokens, getAccessToken } from "@/lib/auth/tokens";
 
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -35,47 +34,16 @@ function defaultUnauthorizedHandler() {
   const next = encodeURIComponent(pathname + search);
   // Fora de um componente não há router; e com a sessão expirada um
   // recarregamento completo é o que se quer (limpa o estado em memória).
-  // A F06 pode trocar isto por router.push via setUnauthorizedHandler.
+  // Pode trocar-se por router.push via setUnauthorizedHandler.
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign(`/login?next=${next}`);
 }
 
 let unauthorizedHandler: UnauthorizedHandler = defaultUnauthorizedHandler;
 
-/** Substitui o que acontece quando a sessão não pode ser renovada (usado na F06). */
+/** Substitui o que acontece quando a sessão deixa de ser válida (401). */
 export function setUnauthorizedHandler(handler: UnauthorizedHandler): void {
   unauthorizedHandler = handler;
-}
-
-/* ---------------------------- Renovação ----------------------------- */
-
-// /auth/refresh ainda não existe na API (B08): até lá, a renovação falha e
-// o 401 leva ao login, que é o comportamento correcto.
-// Uma só renovação de cada vez: pedidos que recebem 401 em simultâneo
-// esperam pela mesma promessa em vez de gastarem o refresh token várias vezes.
-let refreshing: Promise<string | null> | null = null;
-
-async function refreshAccessToken(): Promise<string | null> {
-  const refreshToken = getRefreshToken();
-  if (!refreshToken) return null;
-
-  refreshing ??= (async () => {
-    try {
-      const tokens = await send<TokenPair>("/auth/refresh", {
-        method: "POST",
-        json: { refresh_token: refreshToken },
-        auth: false,
-      });
-      setTokens(tokens);
-      return tokens.access_token;
-    } catch {
-      return null;
-    } finally {
-      refreshing = null;
-    }
-  })();
-
-  return refreshing;
 }
 
 /* ------------------------------ Pedido ------------------------------ */
@@ -140,9 +108,12 @@ async function send<T>(path: string, options: RequestOptions, accessToken?: stri
 /**
  * Chamada à API. Lança sempre ApiError (ou o AbortError de quem cancelou).
  *
+ * Num 401 de uma rota autenticada, apaga os tokens e manda para o login.
+ * A API ainda não tem POST /auth/refresh (B08): quando tiver, a renovação
+ * entra aqui, antes de desistir da sessão (F06).
+ *
  * @example
  *   const me = await apiRequest<User>("/auth/me");
- *   const page = await apiRequest<Page<Project>>("/projects", { query: { status: "planning" } });
  */
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const useAuth = options.auth ?? true;
@@ -151,23 +122,10 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   try {
     return await send<T>(path, options, getAccessToken());
   } catch (err) {
-    if (!(err instanceof ApiError) || err.status !== 401) throw err;
-
-    const newToken = await refreshAccessToken();
-    if (!newToken) {
+    if (err instanceof ApiError && err.status === 401) {
       clearTokens();
       unauthorizedHandler();
-      throw err;
     }
-    // Segunda e última tentativa: um novo 401 já não volta a renovar.
-    try {
-      return await send<T>(path, options, newToken);
-    } catch (retryErr) {
-      if (retryErr instanceof ApiError && retryErr.status === 401) {
-        clearTokens();
-        unauthorizedHandler();
-      }
-      throw retryErr;
-    }
+    throw err;
   }
 }

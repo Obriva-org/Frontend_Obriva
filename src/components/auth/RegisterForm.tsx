@@ -1,26 +1,41 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { AuthSheet, Field, FormNotice, PasswordField, SubmitButton } from "@/components/auth/AuthFields";
+import { login, register } from "@/lib/api/auth";
+import { isApiError } from "@/lib/api/errors";
 import type { RegisterInput } from "@/lib/api/types";
+import { describeError, HOME_AFTER_LOGIN } from "@/lib/auth/session";
+import { setTokens } from "@/lib/auth/tokens";
 import { LIMITS, normalizePhone, validateRegister, type FieldErrors, type RegisterField } from "@/lib/auth/validation";
 import { cn } from "@/lib/utils/cn";
 
 /*
- * Formulário de registo, com os campos de POST /auth/register (RegisterCreate):
- * first_name, last_name, email, phone_number (9 dígitos, sem +244) e password.
- * Valida no cliente com os limites do backend; a chamada à API entra numa
- * etapa seguinte.
+ * Registo contra POST /auth/register (RegisterCreate, JSON): first_name,
+ * last_name, email, phone_number (9 dígitos, sem +244) e password. Valida no
+ * cliente com os mesmos limites do backend.
+ *
+ * O registo devolve só id, email e datas, sem tokens. Para não pedir os dados
+ * duas vezes, o ecrã entra logo a seguir com POST /auth/login; se isso falhar,
+ * manda para o login com a indicação de que a conta foi criada.
  */
 export function RegisterForm() {
+  const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<FieldErrors<RegisterField>>({});
   const [password, setPassword] = useState("");
-  const [ready, setReady] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  function focusField(field: string) {
+    formRef.current?.querySelector<HTMLInputElement>(`#campo-${field}`)?.focus();
+  }
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (pending) return;
     const data = new FormData(e.currentTarget);
     const values: Record<RegisterField, string> = {
       first_name: String(data.get("first_name") ?? ""),
@@ -32,11 +47,11 @@ export function RegisterForm() {
     };
     const found = validateRegister(values);
     setErrors(found);
-    setReady(Object.keys(found).length === 0);
+    setFormError(null);
 
     const first = Object.keys(found)[0];
     if (first) {
-      formRef.current?.querySelector<HTMLInputElement>(`#campo-${first}`)?.focus();
+      focusField(first);
       return;
     }
 
@@ -48,11 +63,47 @@ export function RegisterForm() {
       phone_number: normalizePhone(values.phone_number),
       password: values.password,
     };
-    void payload; // TODO(F04): authApi.register(payload) e seguir para o login.
+
+    setPending(true);
+    try {
+      await register(payload);
+    } catch (err) {
+      setPending(false);
+      if (isApiError(err) && err.status === 409) {
+        // ConflictError("user already exist"): o email já tem conta.
+        setErrors({ email: "Já existe uma conta com este email. Entre ou use outro email." });
+        focusField("email");
+        return;
+      }
+      if (isApiError(err) && err.status === 422) {
+        // Os nomes dos campos da API são os mesmos do formulário.
+        const api = err.fieldErrors;
+        const mapped: FieldErrors<RegisterField> = {};
+        for (const key of ["first_name", "last_name", "email", "phone_number", "password"] as const) {
+          if (api[key]) mapped[key] = api[key];
+        }
+        setErrors(mapped);
+        const firstApi = Object.keys(mapped)[0];
+        if (firstApi) {
+          focusField(firstApi);
+          return;
+        }
+      }
+      setFormError(describeError(err));
+      return;
+    }
+
+    // Conta criada: entra com as mesmas credenciais.
+    try {
+      const tokens = await login({ email: payload.email, password: payload.password });
+      setTokens(tokens);
+      router.replace(HOME_AFTER_LOGIN);
+    } catch {
+      router.replace("/login?registered=1");
+    }
   }
 
   function clearError(field: RegisterField) {
-    setReady(false);
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
   }
 
@@ -69,14 +120,9 @@ export function RegisterForm() {
         </p>
       }
     >
-      {ready && (
-        <FormNotice tone="info">
-          Os dados estão preenchidos correctamente. A criação da conta fica disponível quando a ligação à API for
-          activada.
-        </FormNotice>
-      )}
+      {formError && <FormNotice tone="error">{formError}</FormNotice>}
 
-      <form ref={formRef} onSubmit={handleSubmit} noValidate>
+      <form ref={formRef} onSubmit={handleSubmit} noValidate aria-busy={pending}>
         <Section number="1" title="Dados pessoais">
           <div className="grid gap-6 sm:grid-cols-2">
             <Field
@@ -158,7 +204,7 @@ export function RegisterForm() {
         </Section>
 
         <div className="pt-2">
-          <SubmitButton>Criar conta</SubmitButton>
+          <SubmitButton pending={pending}>{pending ? "A criar a conta…" : "Criar conta"}</SubmitButton>
         </div>
         <p className="mt-4 text-sm text-text-secondary">
           Depois de criar a conta, pode registar obras ou aceitar convites para obras de outras equipas.

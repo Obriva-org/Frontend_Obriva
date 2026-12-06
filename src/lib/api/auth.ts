@@ -7,7 +7,7 @@ import type {
   UpdateMeInput,
   User,
 } from "@/lib/api/types";
-import { getRefreshToken } from "@/lib/auth/tokens";
+import { clearTokens } from "@/lib/auth/tokens";
 
 
 /** POST /auth/register — cria a conta (201). Já existe na API. */
@@ -18,7 +18,8 @@ export function register(input: RegisterInput, signal?: AbortSignal): Promise<Re
 /**
  * POST /auth/login — devolve os tokens. Já existe na API.
  * A API usa o formulário OAuth2 do FastAPI: x-www-form-urlencoded, com o email
- * no campo `username`. Um 401 significa email ou palavra-passe incorrectos.
+ * no campo `username`. Email inexistente dá 404 ("user not found") e
+ * palavra-passe errada dá 401: o ecrã mostra a mesma mensagem para os dois.
  */
 export function login(input: LoginInput, signal?: AbortSignal): Promise<TokenPair> {
   return apiRequest<TokenPair>("/auth/login", {
@@ -29,12 +30,13 @@ export function login(input: LoginInput, signal?: AbortSignal): Promise<TokenPai
   });
 }
 
-/** POST /auth/logout — invalida o refresh token actual. Ainda não existe na API (B08). */
-export function logout(): Promise<void> {
-  return apiRequest<void>("/auth/logout", {
-    method: "POST",
-    json: { refresh_token: getRefreshToken() },
-  });
+/**
+ * Termina a sessão neste browser, apagando os tokens.
+ * A API ainda não tem POST /auth/logout (B08), por isso o refresh token não é
+ * invalidado no servidor: expira sozinho ao fim de 7 dias.
+ */
+export function logout(): void {
+  clearTokens();
 }
 
 /** GET /auth/me — perfil da conta autenticada. Já existe na API. */
