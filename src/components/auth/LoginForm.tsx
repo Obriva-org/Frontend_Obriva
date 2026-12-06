@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { AuthSheet, Field, FormNotice, PasswordField, SubmitButton } from "@/components/auth/AuthFields";
 import { login } from "@/lib/api/auth";
 import { isApiError } from "@/lib/api/errors";
@@ -31,6 +31,20 @@ export function LoginForm() {
   const [errors, setErrors] = useState<FieldErrors<LoginField>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+
+  // Com Cache Components, o Next esconde a página em vez de a desmontar (React
+  // Activity) e devolve-a como estava. Um formulário de login tem de voltar
+  // sempre vazio (ex.: depois de terminar sessão), por isso limpa-se aqui,
+  // no momento em que a página é escondida.
+  useLayoutEffect(() => {
+    const form = formRef.current;
+    return () => {
+      form?.reset();
+      setErrors({});
+      setFormError(null);
+      setPending(false);
+    };
+  }, []);
 
   // Quem já tem sessão válida não precisa de voltar a entrar.
   useEffect(() => {

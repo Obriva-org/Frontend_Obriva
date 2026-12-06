@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { AuthSheet, Field, FormNotice, PasswordField, SubmitButton } from "@/components/auth/AuthFields";
 import { register } from "@/lib/api/auth";
 import { isApiError } from "@/lib/api/errors";
@@ -35,6 +35,20 @@ export function RegisterForm() {
   const [pending, setPending] = useState(false);
   const [created, setCreated] = useState(false);
   const successRef = useRef<HTMLDivElement>(null);
+
+  // O Next esconde a página em vez de a desmontar (React Activity): ao sair,
+  // o formulário fica vazio para a próxima visita.
+  useLayoutEffect(() => {
+    const form = formRef.current;
+    return () => {
+      form?.reset();
+      setPassword("");
+      setErrors({});
+      setFormError(null);
+      setPending(false);
+      setCreated(false);
+    };
+  }, []);
 
   // Depois do sucesso: leva o foco para a mensagem e abre o login.
   useEffect(() => {

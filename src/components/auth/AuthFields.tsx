@@ -1,7 +1,7 @@
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
-import { useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { useLayoutEffect, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 
 /*
@@ -92,6 +92,8 @@ export function Field({ name, label, error, hint, optional, aside, prefix, class
 /** Campo de palavra-passe com botão Mostrar/Ocultar. */
 export function PasswordField(props: Omit<FieldProps, "type">) {
   const [visible, setVisible] = useState(false);
+  // Ao sair da página (o Next esconde-a com React Activity), volta a ocultar.
+  useLayoutEffect(() => () => setVisible(false), []);
   return (
     <div className="relative">
       <Field {...props} type={visible ? "text" : "password"} className="[&_input]:pr-11" />
