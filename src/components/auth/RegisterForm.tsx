@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { AuthSheet, Field, FormNotice, PasswordField, SubmitButton } from "@/components/auth/AuthFields";
-import { login, register } from "@/lib/api/auth";
+import { register } from "@/lib/api/auth";
 import { isApiError } from "@/lib/api/errors";
 import type { RegisterInput } from "@/lib/api/types";
-import { describeError, HOME_AFTER_LOGIN } from "@/lib/auth/session";
-import { setTokens } from "@/lib/auth/tokens";
+import { describeError } from "@/lib/auth/session";
 import { LIMITS, normalizePhone, validateRegister, type FieldErrors, type RegisterField } from "@/lib/auth/validation";
 import { cn } from "@/lib/utils/cn";
 
@@ -17,10 +16,16 @@ import { cn } from "@/lib/utils/cn";
  * last_name, email, phone_number (9 dígitos, sem +244) e password. Valida no
  * cliente com os mesmos limites do backend.
  *
- * O registo devolve só id, email e datas, sem tokens. Para não pedir os dados
- * duas vezes, o ecrã entra logo a seguir com POST /auth/login; se isso falhar,
- * manda para o login com a indicação de que a conta foi criada.
+ * Com a conta criada (201), o formulário é limpo, aparece a mensagem de
+ * sucesso a pedir para entrar, e o ecrã segue para o login ao fim de
+ * REDIRECT_SECONDS segundos (ou logo, pelo link da mensagem). O registo não
+ * inicia sessão: quem se regista entra depois com o email e a palavra-passe.
  */
+
+/** Tempo para ler a mensagem de sucesso antes de abrir o login. */
+const REDIRECT_SECONDS = 5;
+const LOGIN_AFTER_REGISTER = "/login?registered=1";
+
 export function RegisterForm() {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
@@ -28,6 +33,16 @@ export function RegisterForm() {
   const [password, setPassword] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [created, setCreated] = useState(false);
+  const successRef = useRef<HTMLDivElement>(null);
+
+  // Depois do sucesso: leva o foco para a mensagem e abre o login.
+  useEffect(() => {
+    if (!created) return;
+    successRef.current?.focus();
+    const timer = window.setTimeout(() => router.replace(LOGIN_AFTER_REGISTER), REDIRECT_SECONDS * 1000);
+    return () => window.clearTimeout(timer);
+  }, [created, router]);
 
   function focusField(field: string) {
     formRef.current?.querySelector<HTMLInputElement>(`#campo-${field}`)?.focus();
@@ -35,7 +50,7 @@ export function RegisterForm() {
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (pending) return;
+    if (pending || created) return;
     const data = new FormData(e.currentTarget);
     const values: Record<RegisterField, string> = {
       first_name: String(data.get("first_name") ?? ""),
@@ -93,14 +108,12 @@ export function RegisterForm() {
       return;
     }
 
-    // Conta criada: entra com as mesmas credenciais.
-    try {
-      const tokens = await login({ email: payload.email, password: payload.password });
-      setTokens(tokens);
-      router.replace(HOME_AFTER_LOGIN);
-    } catch {
-      router.replace("/login?registered=1");
-    }
+    // Conta criada: limpa os campos e mostra a mensagem de sucesso.
+    formRef.current?.reset();
+    setPassword("");
+    setErrors({});
+    setPending(false);
+    setCreated(true);
   }
 
   function clearError(field: RegisterField) {
@@ -121,6 +134,27 @@ export function RegisterForm() {
       }
     >
       {formError && <FormNotice tone="error">{formError}</FormNotice>}
+      {created && (
+        <div
+          ref={successRef}
+          tabIndex={-1}
+          role="status"
+          className="mb-6 border-l-4 border-emerald-700 bg-emerald-50 px-4 py-3 text-base text-emerald-900 outline-none"
+        >
+          <p className="font-semibold">Conta criada com sucesso.</p>
+          <p className="mt-1">
+            Para entrar, faça login com o seu email e palavra-passe. Vamos abrir a página de login dentro de{" "}
+            {REDIRECT_SECONDS} segundos.
+          </p>
+          <Link
+            href={LOGIN_AFTER_REGISTER}
+            replace
+            className="mt-2 inline-block font-semibold text-emerald-900 underline underline-offset-4"
+          >
+            Ir para o login agora
+          </Link>
+        </div>
+      )}
 
       <form ref={formRef} onSubmit={handleSubmit} noValidate aria-busy={pending}>
         <Section number="1" title="Dados pessoais">
@@ -204,7 +238,7 @@ export function RegisterForm() {
         </Section>
 
         <div className="pt-2">
-          <SubmitButton pending={pending}>{pending ? "A criar a conta…" : "Criar conta"}</SubmitButton>
+          <SubmitButton pending={pending || created}>{pending ? "A criar a conta…" : "Criar conta"}</SubmitButton>
         </div>
         <p className="mt-4 text-sm text-text-secondary">
           Depois de criar a conta, pode registar obras ou aceitar convites para obras de outras equipas.
