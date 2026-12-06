@@ -4,16 +4,19 @@ import { siteConfig } from "@/config/site";
 export function Logo({
   className,
   tone = "light",
+  href = "/",
 }: {
   className?: string;
+  /** Destino do link; na área autenticada é a lista de obras. */
+  href?: string;
   /** "light" para fundos escuros (padrão), "dark" para fundos claros. */
   tone?: "light" | "dark";
 }) {
   return (
     <Link
-      href="/"
+      href={href}
       className={`inline-flex items-center gap-2.5 ${className ?? ""}`}
-      aria-label={`${siteConfig.name} — página inicial`}
+      aria-label={href === "/" ? `${siteConfig.name} — página inicial` : siteConfig.name}
     >
       {/*
       <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-gold text-brand-navy">
