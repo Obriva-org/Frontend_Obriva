@@ -32,9 +32,7 @@ function defaultUnauthorizedHandler() {
   const { pathname, search } = window.location;
   if (pathname.startsWith("/login")) return;
   const next = encodeURIComponent(pathname + search);
-  // Fora de um componente não há router; e com a sessão expirada um
-  // recarregamento completo é o que se quer (limpa o estado em memória).
-  // Pode trocar-se por router.push via setUnauthorizedHandler.
+  // Recarregamento completo de propósito: limpa o estado em memória da sessão.
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign(`/login?next=${next}`);
 }
@@ -59,7 +57,6 @@ function buildUrl(path: string, query?: Record<string, QueryValue>): string {
   return url.toString();
 }
 
-/** Faz um pedido sem tentar renovar a sessão. */
 async function send<T>(path: string, options: RequestOptions, accessToken?: string | null): Promise<T> {
   const { method = "GET", query, json, form, urlencoded, signal, timeoutMs = REQUEST_TIMEOUT_MS } = options;
 
@@ -105,16 +102,7 @@ async function send<T>(path: string, options: RequestOptions, accessToken?: stri
   }
 }
 
-/**
- * Chamada à API. Lança sempre ApiError (ou o AbortError de quem cancelou).
- *
- * Num 401 de uma rota autenticada, apaga os tokens e manda para o login.
- * A API ainda não tem POST /auth/refresh (B08): quando tiver, a renovação
- * entra aqui, antes de desistir da sessão (F06).
- *
- * @example
- *   const me = await apiRequest<User>("/auth/me");
- */
+/** Lança sempre ApiError (ou o AbortError de quem cancelou). */
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const useAuth = options.auth ?? true;
   if (!useAuth) return send<T>(path, options);
@@ -122,6 +110,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   try {
     return await send<T>(path, options, getAccessToken());
   } catch (err) {
+    // TODO(B08): tentar POST /auth/refresh antes de desistir da sessão.
     if (err instanceof ApiError && err.status === 401) {
       clearTokens();
       unauthorizedHandler();

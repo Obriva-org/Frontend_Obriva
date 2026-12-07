@@ -5,11 +5,6 @@ import { useParams, usePathname } from "next/navigation";
 import { projectNav } from "@/config/navigation";
 import { cn } from "@/lib/utils/cn";
 
-/*
- * Menu da obra. Na coluna lateral em ecrãs grandes; em ecrãs pequenos, uma
- * lista que quebra linha (nunca desloca para o lado). Os itens cujo endpoint
- * ainda não existe na API aparecem sem link, marcados "em breve".
- */
 export function ProjectNav() {
   const { id } = useParams<{ id: string }>();
   const pathname = usePathname();

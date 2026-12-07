@@ -9,11 +9,6 @@ import { Logo } from "@/components/layout/Logo";
 import { appNav } from "@/config/navigation";
 import { cn } from "@/lib/utils/cn";
 
-/*
- * Moldura da área autenticada: barra azul-marinho com o logótipo, o menu
- * principal e a conta (nome de GET /auth/me e "Terminar sessão").
- * Pensada para caber em 320 px sem deslocamento lateral.
- */
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, logout } = useSession();
   const fullName = `${user.first_name} ${user.last_name}`;

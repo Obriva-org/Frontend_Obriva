@@ -2,11 +2,6 @@ import { Check, Minus } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
-/*
- * Matriz de permissões do MVP 1 (Documentação de Alinhamento, secção 7),
- * apresentada como tabela — o formato que o público usa no dia a dia.
- */
-
 const roles = ["Diretor de Obra", "Fiscal", "Arquiteto / Projetista", "Dono da Obra"] as const;
 
 type Cell = boolean | string;

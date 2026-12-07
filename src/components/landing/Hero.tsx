@@ -3,12 +3,6 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { HeroSheet } from "@/components/landing/HeroSheet";
 
-/*
- * Hero desenhado como uma prancha técnica: papel quadriculado, moldura com
- * régua de coordenadas e carimbo (legenda) no rodapé — a linguagem visual que
- * quem trabalha em obra já conhece das plantas.
- */
-
 const columns = ["A", "B", "C", "D", "E", "F", "G", "H"];
 const rows = ["1", "2", "3", "4"];
 

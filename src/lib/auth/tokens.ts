@@ -34,10 +34,7 @@ export function getAccessExpiry(): number | null {
   return Number.isFinite(value) ? value : null;
 }
 
-/**
- * Há um access token ainda dentro da validade? Sem /auth/refresh na API (B08),
- * um token expirado obriga a entrar de novo.
- */
+/** Sem /auth/refresh (B08), um token expirado obriga a entrar de novo. */
 export function hasValidSession(): boolean {
   if (!getAccessToken()) return false;
   const expiry = getAccessExpiry();
@@ -69,7 +66,7 @@ export function clearTokens(): void {
   listeners.forEach((fn) => fn(null));
 }
 
-/** Avisa quando os tokens mudam (login, renovação, logout). Devolve o cancelamento. */
+/** Avisa quando os tokens mudam (login, logout). Devolve o cancelamento. */
 export function onTokensChange(fn: Listener): () => void {
   listeners.add(fn);
   return () => listeners.delete(fn);

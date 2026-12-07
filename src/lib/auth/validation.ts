@@ -1,11 +1,4 @@
-/*
- * Validações dos formulários de login e registo, no cliente, com os mesmos
- * limites do backend (Backend_Obriva, app/modules/identy/schemas.py):
- *   RegisterCreate: first_name 3–15, last_name 3–30, email 12–100,
- *   phone_number exactamente 9 dígitos, password ≥ 8.
- *   LoginRequest (formulário OAuth2): email + password.
- * A API valida de novo; isto dá resposta imediata a quem preenche.
- */
+// Mesmos limites de Backend_Obriva, app/modules/identy/schemas.py.
 
 export const LIMITS = {
   first_name: { min: 3, max: 15 },
@@ -15,7 +8,6 @@ export const LIMITS = {
   password: { min: 8 },
 } as const;
 
-/** Mantido para a lista de requisitos da palavra-passe. */
 export const PASSWORD_MIN = LIMITS.password.min;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

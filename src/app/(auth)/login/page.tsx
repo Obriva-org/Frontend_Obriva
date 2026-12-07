@@ -9,8 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default function LoginPage() {
-  // O formulário lê ?next= e ?registered= (useSearchParams), por isso fica
-  // dentro de Suspense: o resto da página continua pré-renderizado.
+  // useSearchParams no formulário exige Suspense com Cache Components.
   return (
     <Suspense
       fallback={

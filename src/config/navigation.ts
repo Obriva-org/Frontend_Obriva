@@ -37,11 +37,7 @@ export const footerNav: { title: string; links: NavItem[] }[] = [
 
 export const appNav: NavItem[] = [{ label: "Obras", href: "/projects" }];
 
-/**
- * Menu da obra (/projects/[id]/...). `available` diz se o endpoint de que o
- * ecrã depende já existe na API (Backend_Obriva, main). Enquanto for false, o
- * item aparece no menu mas sem link.
- */
+/** `available`: o endpoint do módulo já existe na API. Sem ele, o item aparece sem link. */
 export type ProjectNavItem = { label: string; segment: string; available: boolean };
 
 export const projectNav: ProjectNavItem[] = [

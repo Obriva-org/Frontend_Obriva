@@ -2,11 +2,7 @@
 
 import { useParams } from "next/navigation";
 
-/*
- * Painel da obra. GET /projects/{id} e GET /projects/{id}/dashboard ainda não
- * existem na API, por isso não há nome, estado nem números para mostrar: só o
- * aviso, sem dados inventados.
- */
+// Sem GET /projects/{id} nem /dashboard na API: não há dados reais para mostrar.
 export function ProjectOverview() {
   const { id } = useParams<{ id: string }>();
 

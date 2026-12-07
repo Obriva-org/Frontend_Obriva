@@ -3,14 +3,9 @@ import { Suspense } from "react";
 import { ProjectNav } from "@/components/app/ProjectNav";
 import { projectNav } from "@/config/navigation";
 
-// Só aparece depois de o SessionProvider confirmar a sessão: ver (app)/layout.tsx.
+// Só se desenha depois de o SessionProvider confirmar a sessão no browser.
 export const instant = false;
 
-/*
- * Layout de uma obra: menu da obra à esquerda (em cima, em ecrãs pequenos) e o
- * ecrã do módulo à direita. O id vem do URL; os dados da obra chegam quando
- * GET /projects/{id} existir na API (B09).
- */
 export default function ProjectLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">

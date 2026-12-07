@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ProjectOverview } from "@/components/app/ProjectOverview";
 
-// Só aparece depois de o SessionProvider confirmar a sessão: ver (app)/layout.tsx.
+// Só se desenha depois de o SessionProvider confirmar a sessão no browser.
 export const instant = false;
 
 export const metadata: Metadata = {

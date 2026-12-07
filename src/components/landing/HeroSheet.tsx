@@ -1,11 +1,5 @@
 import { cn } from "@/lib/utils/cn";
 
-/*
- * Pré-visualização de um plano de obra, no formato que o público já conhece
- * do Excel e do MS Project: linhas numeradas, colunas com letra e um
- * cronograma de barras por semana. Os dados são ilustrativos.
- */
-
 type Status = "Concluída" | "Em progresso" | "Pendente";
 
 const WEEKS = 6;

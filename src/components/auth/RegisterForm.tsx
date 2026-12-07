@@ -11,17 +11,6 @@ import { describeError } from "@/lib/auth/session";
 import { LIMITS, normalizePhone, validateRegister, type FieldErrors, type RegisterField } from "@/lib/auth/validation";
 import { cn } from "@/lib/utils/cn";
 
-/*
- * Registo contra POST /auth/register (RegisterCreate, JSON): first_name,
- * last_name, email, phone_number (9 dígitos, sem +244) e password. Valida no
- * cliente com os mesmos limites do backend.
- *
- * Com a conta criada (201), o formulário é limpo, aparece a mensagem de
- * sucesso a pedir para entrar, e o ecrã segue para o login ao fim de
- * REDIRECT_SECONDS segundos (ou logo, pelo link da mensagem). O registo não
- * inicia sessão: quem se regista entra depois com o email e a palavra-passe.
- */
-
 /** Tempo para ler a mensagem de sucesso antes de abrir o login. */
 const REDIRECT_SECONDS = 5;
 const LOGIN_AFTER_REGISTER = "/login?registered=1";
@@ -36,8 +25,7 @@ export function RegisterForm() {
   const [created, setCreated] = useState(false);
   const successRef = useRef<HTMLDivElement>(null);
 
-  // O Next esconde a página em vez de a desmontar (React Activity): ao sair,
-  // o formulário fica vazio para a próxima visita.
+  // O Next esconde a página em vez de a desmontar (React Activity): limpa ao sair.
   useLayoutEffect(() => {
     const form = formRef.current;
     return () => {
@@ -84,7 +72,6 @@ export function RegisterForm() {
       return;
     }
 
-    // Corpo exacto que POST /auth/register espera.
     const payload: RegisterInput = {
       first_name: values.first_name.trim(),
       last_name: values.last_name.trim(),
@@ -122,7 +109,6 @@ export function RegisterForm() {
       return;
     }
 
-    // Conta criada: limpa os campos e mostra a mensagem de sucesso.
     formRef.current?.reset();
     setPassword("");
     setErrors({});
@@ -281,7 +267,6 @@ function Section({ number, title, children }: { number: string; title: string; c
   );
 }
 
-/** Linha da lista de requisitos: caixa quadrada que fica marcada quando cumprido. */
 function Check({ ok, children }: { ok: boolean; children: ReactNode }) {
   return (
     <li className={cn("flex items-center gap-2", ok ? "text-emerald-800" : "text-text-secondary")}>

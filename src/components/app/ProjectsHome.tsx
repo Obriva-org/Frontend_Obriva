@@ -3,13 +3,6 @@
 import { useSession } from "@/components/app/SessionProvider";
 import { formatPhone } from "@/lib/utils/format";
 
-/*
- * Página inicial da área autenticada (/projects).
- *
- * A lista e a criação de obras (F08) dependem de GET/POST /projects, que ainda
- * não estão na API (B09). Até lá a página mostra o estado vazio, sem dados
- * inventados, e o resumo da conta que vem de GET /auth/me.
- */
 export function ProjectsHome() {
   const { user } = useSession();
 

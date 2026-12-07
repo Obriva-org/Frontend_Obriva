@@ -10,17 +10,7 @@ import { describeError, safeNext } from "@/lib/auth/session";
 import { hasValidSession, setTokens } from "@/lib/auth/tokens";
 import { validateLogin, type FieldErrors, type LoginField } from "@/lib/auth/validation";
 
-/*
- * Login contra POST /auth/login (formulário OAuth2 do FastAPI): o email vai no
- * campo `username`, em x-www-form-urlencoded. A resposta traz access_token,
- * refresh_token e expire_at, que ficam no localStorage (decisão do MVP 1).
- *
- * A API responde 404 quando o email não existe e 401 quando a palavra-passe
- * está errada. O ecrã mostra a mesma mensagem nos dois casos, para não revelar
- * que emails têm conta.
- *
- * Sem link "Esqueceu-se?": POST /auth/forgot-password ainda não existe na API.
- */
+// Sem link "Esqueceu-se?" até existir POST /auth/forgot-password na API.
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -32,10 +22,8 @@ export function LoginForm() {
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  // Com Cache Components, o Next esconde a página em vez de a desmontar (React
-  // Activity) e devolve-a como estava. Um formulário de login tem de voltar
-  // sempre vazio (ex.: depois de terminar sessão), por isso limpa-se aqui,
-  // no momento em que a página é escondida.
+  // O Next esconde a página em vez de a desmontar (React Activity): sem isto, o
+  // login reaparecia preenchido depois de terminar a sessão.
   useLayoutEffect(() => {
     const form = formRef.current;
     return () => {
@@ -46,7 +34,6 @@ export function LoginForm() {
     };
   }, []);
 
-  // Quem já tem sessão válida não precisa de voltar a entrar.
   useEffect(() => {
     if (hasValidSession()) router.replace(next);
   }, [router, next]);

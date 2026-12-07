@@ -8,17 +8,8 @@ import type { User } from "@/lib/api/types";
 import { describeError, loginUrl } from "@/lib/auth/session";
 import { getAccessExpiry, hasValidSession, onTokensChange } from "@/lib/auth/tokens";
 
-/*
- * Rota protegida da área autenticada.
- *
- * Os tokens estão no localStorage (decisão do MVP 1), que o servidor não vê;
- * por isso a verificação é feita no browser, antes de mostrar qualquer ecrã:
- *   1. sem access token, ou com ele expirado → login, com ?next= para voltar;
- *   2. com token → GET /auth/me; a API confirma o token e devolve o perfil;
- *   3. 401 → o cliente HTTP apaga os tokens e manda para o login.
- * Sem POST /auth/refresh (B08), a sessão acaba quando o access token expira
- * (30 minutos); um temporizador manda para o login nesse momento.
- */
+// Os tokens estão no localStorage, que o servidor não vê: a sessão só pode ser
+// verificada no browser. Sem /auth/refresh (B08), acaba quando o access token expira.
 
 type SessionValue = {
   user: User;
@@ -54,7 +45,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [router],
   );
 
-  // Confirma a sessão e carrega o perfil.
   useEffect(() => {
     if (!hasValidSession()) {
       const hadToken = getAccessExpiry() !== null;

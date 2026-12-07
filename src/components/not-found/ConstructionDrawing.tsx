@@ -1,11 +1,6 @@
 import type { CSSProperties } from "react";
 
-/*
- * Ilustração da página 404: um alçado de obra em traço técnico que se desenha
- * linha a linha, uma grua cujo gancho balança com a placa "404" e um carimbo
- * "Folha em falta". Só CSS (classes nf-* em globals.css); sem animação quando
- * o sistema pede movimento reduzido.
- */
+// Animação só em CSS (classes nf-* em globals.css), desligada com prefers-reduced-motion.
 
 /** Atraso de cada traço, para se desenharem por ordem. */
 const d = (s: number) => ({ "--d": `${s}s` }) as CSSProperties;

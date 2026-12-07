@@ -4,12 +4,6 @@ import { Eye, EyeOff } from "lucide-react";
 import { useLayoutEffect, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 
-/*
- * Peças dos formulários de autenticação, no mesmo estilo de ficha em papel do
- * formulário de contacto: cabeçalho com régua, campos sublinhados, rótulos em
- * maiúsculas pequenas.
- */
-
 export function AuthSheet({
   eyebrow,
   title,
@@ -89,7 +83,6 @@ export function Field({ name, label, error, hint, optional, aside, prefix, class
   );
 }
 
-/** Campo de palavra-passe com botão Mostrar/Ocultar. */
 export function PasswordField(props: Omit<FieldProps, "type">) {
   const [visible, setVisible] = useState(false);
   // Ao sair da página (o Next esconde-a com React Activity), volta a ocultar.

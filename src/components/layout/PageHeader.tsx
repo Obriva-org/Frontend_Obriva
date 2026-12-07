@@ -1,10 +1,6 @@
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 
-/*
- * Cabeçalho das páginas internas (Sobre, Contacto): o mesmo papel quadriculado
- * do hero, numa versão mais baixa, com o caminho da página como numa legenda.
- */
 export function PageHeader({
   crumb,
   title,

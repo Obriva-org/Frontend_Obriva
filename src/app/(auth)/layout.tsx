@@ -1,12 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/layout/Logo";
 
-/*
- * Layout das páginas de autenticação: sem cabeçalho nem rodapé do site.
- * À esquerda, um painel azul-marinho em forma de prancha técnica (só em ecrãs
- * grandes); à direita, o formulário sobre papel quadriculado.
- */
-
 const titleBlock = [
   { label: "Documentos", value: "Versões e histórico" },
   { label: "Diário", value: "Registo com fotografias" },

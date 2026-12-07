@@ -19,12 +19,6 @@ import {
 } from "@/lib/contact/types";
 import { cn } from "@/lib/utils/cn";
 
-/*
- * Formulário de contacto desenhado como uma ficha em papel: secções numeradas
- * na margem, campos sublinhados, caixas de marcar quadradas e mensagem em
- * papel pautado. Depois do envio mostra um recibo com número de referência.
- */
-
 const initialState: ContactState = { status: "idle" };
 
 export function ContactForm() {

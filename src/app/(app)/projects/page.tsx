@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ProjectsHome } from "@/components/app/ProjectsHome";
 
-// Só aparece depois de o SessionProvider confirmar a sessão: ver (app)/layout.tsx.
+// Só se desenha depois de o SessionProvider confirmar a sessão no browser.
 export const instant = false;
 
 export const metadata: Metadata = {

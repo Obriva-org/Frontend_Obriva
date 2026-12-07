@@ -32,9 +32,7 @@ export type PageParams = {
   size?: number;
 };
 
-/* ---------------------------- Identidade ----------------------------
- * Alinhado com Backend_Obriva, app/modules/identy/schemas.py (commit 6fbec8f).
- */
+// Identidade: Backend_Obriva, app/modules/identy/schemas.py.
 
 /** GET /auth/me (UserProfileResponse). */
 export type User = {
@@ -60,10 +58,7 @@ export type TokenPair = {
   expire_at: number;
 };
 
-/**
- * POST /auth/register (RegisterCreate). Limites do backend:
- * first_name 3–15, last_name 3–30, email 12–100, phone_number 9 dígitos, password ≥ 8.
- */
+/** POST /auth/register (RegisterCreate). Limites em lib/auth/validation.ts. */
 export type RegisterInput = {
   first_name: string;
   last_name: string;

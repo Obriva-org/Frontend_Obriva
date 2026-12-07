@@ -7,11 +7,6 @@ export const metadata: Metadata = {
   title: "Página não encontrada",
 };
 
-/*
- * A raiz app/not-found.tsx trata todos os URLs sem rota. Fica fora do grupo
- * (public) e, de propósito, sem cabeçalho nem rodapé: é uma página isolada,
- * que ocupa o ecrã inteiro e leva o visitante de volta pelos botões.
- */
 export default function NotFound() {
   return (
     <main className="bg-drawing-grid flex min-h-dvh items-center">
